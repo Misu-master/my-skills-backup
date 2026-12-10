@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "mcp_version": "1.8.0",
+  "mcp_version": "1.14.0",
   "tools": [
     {
       "name": "check_environment",
@@ -44,6 +44,17 @@
             },
             "type": "array",
             "title": "Properties"
+          },
+          "output_path": {
+            "type": "string",
+            "title": "Output Path"
+          },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sections"
           }
         },
         "title": "compare_envArguments",
@@ -112,6 +123,19 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "output_file": {
+            "type": "string",
+            "title": "Output File"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
           }
         },
         "required": [
@@ -155,6 +179,25 @@
             "default": "auto",
             "title": "Result Format",
             "type": "string"
+          },
+          "output_file": {
+            "type": "string",
+            "title": "Output File"
+          },
+          "output_encoding": {
+            "default": "utf8",
+            "title": "Output Encoding",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "measure_realm": {
+            "default": true,
+            "title": "Measure Realm",
+            "type": "boolean"
           }
         },
         "required": [
@@ -207,6 +250,52 @@
           "save_path"
         ],
         "title": "export_stateArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "extract_script",
+      "parameters": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "json_path": {
+            "default": "data.data",
+            "title": "Json Path",
+            "type": "string"
+          },
+          "output_file": {
+            "type": "string",
+            "title": "Output File"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "allow_partial": {
+            "default": false,
+            "title": "Allow Partial",
+            "type": "boolean"
+          },
+          "preview_chars": {
+            "default": 120,
+            "title": "Preview Chars",
+            "type": "integer"
+          },
+          "max_inline_chars": {
+            "default": 20000,
+            "title": "Max Inline Chars",
+            "type": "integer"
+          }
+        },
+        "title": "extract_scriptArguments",
         "type": "object"
       }
     },
@@ -554,8 +643,26 @@
             "type": "boolean"
           },
           "rewrite_calls": {
-            "default": true,
+            "default": false,
             "title": "Rewrite Calls",
+            "type": "boolean"
+          },
+          "tap_stage_calls": {
+            "default": false,
+            "title": "Tap Stage Calls",
+            "type": "boolean"
+          },
+          "inject": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Inject"
+          },
+          "inject_validate": {
+            "default": true,
+            "title": "Inject Validate",
             "type": "boolean"
           },
           "max_rewrites": {
@@ -620,7 +727,7 @@
             "title": "Filter Object Names"
           },
           "max_file_size": {
-            "default": 200000,
+            "default": 2000000,
             "title": "Max File Size",
             "type": "integer"
           },
@@ -645,6 +752,33 @@
           "frame_index": {
             "type": "integer",
             "title": "Frame Index"
+          },
+          "after_seq": {
+            "type": "integer",
+            "title": "After Seq"
+          },
+          "seq_window": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Seq Window"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_path": {
+            "type": "string",
+            "title": "Source Path"
+          },
+          "output_path": {
+            "type": "string",
+            "title": "Output Path"
           }
         },
         "required": [
@@ -694,43 +828,36 @@
       "parameters": {
         "properties": {
           "headless": {
-            "default": false,
-            "title": "Headless",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Headless"
           },
           "os_type": {
-            "default": "auto",
-            "title": "Os Type",
-            "type": "string"
+            "type": "string",
+            "title": "Os Type"
           },
           "locale": {
-            "default": "auto",
-            "title": "Locale",
-            "type": "string"
+            "type": "string",
+            "title": "Locale"
           },
           "proxy": {
             "type": "string",
             "title": "Proxy"
           },
           "humanize": {
-            "default": false,
-            "title": "Humanize",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Humanize"
           },
           "geoip": {
-            "default": false,
-            "title": "Geoip",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Geoip"
           },
           "block_images": {
-            "default": false,
-            "title": "Block Images",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Block Images"
           },
           "block_webrtc": {
-            "default": false,
-            "title": "Block Webrtc",
-            "type": "boolean"
+            "type": "boolean",
+            "title": "Block Webrtc"
           },
           "enable_trace": {
             "default": false,
@@ -793,6 +920,11 @@
           "after_id": {
             "type": "integer",
             "title": "After Id"
+          },
+          "full_url": {
+            "default": false,
+            "title": "Full Url",
+            "type": "boolean"
           }
         },
         "title": "list_network_requestsArguments",
@@ -935,6 +1067,162 @@
       }
     },
     {
+      "name": "rdp_debugger",
+      "parameters": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "port": {
+            "default": 0,
+            "title": "Port",
+            "type": "integer"
+          },
+          "url": {
+            "default": "about:blank",
+            "title": "Url",
+            "type": "string"
+          },
+          "executable": {
+            "type": "string",
+            "title": "Executable"
+          },
+          "wait_page": {
+            "default": 5.0,
+            "title": "Wait Page",
+            "type": "number"
+          },
+          "url_substr": {
+            "default": "",
+            "title": "Url Substr",
+            "type": "string"
+          },
+          "target_type": {
+            "default": "frame",
+            "title": "Target Type",
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "column": {
+            "type": "integer",
+            "title": "Column"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "frame_actor": {
+            "type": "string",
+            "title": "Frame Actor"
+          },
+          "expression": {
+            "default": "",
+            "title": "Expression",
+            "type": "string"
+          },
+          "direction": {
+            "default": "over",
+            "title": "Direction",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "default": 30000,
+            "title": "Timeout Ms",
+            "type": "integer"
+          },
+          "path": {
+            "default": "",
+            "title": "Path",
+            "type": "string"
+          },
+          "method": {
+            "default": "ANY",
+            "title": "Method",
+            "type": "string"
+          },
+          "on_next": {
+            "default": false,
+            "title": "On Next",
+            "type": "boolean"
+          },
+          "require_frame": {
+            "default": true,
+            "title": "Require Frame",
+            "type": "boolean"
+          },
+          "save_path": {
+            "default": "",
+            "title": "Save Path",
+            "type": "string"
+          },
+          "max_chars": {
+            "default": 4000000,
+            "title": "Max Chars",
+            "type": "integer"
+          },
+          "max_items": {
+            "default": 200,
+            "title": "Max Items",
+            "type": "integer"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "source_url": {
+            "default": "",
+            "title": "Source Url",
+            "type": "string"
+          },
+          "url_pattern": {
+            "default": "",
+            "title": "Url Pattern",
+            "type": "string"
+          },
+          "find": {
+            "default": "",
+            "title": "Find",
+            "type": "string"
+          },
+          "occurrence": {
+            "default": 1,
+            "title": "Occurrence",
+            "type": "integer"
+          },
+          "remove_all": {
+            "default": false,
+            "title": "Remove All",
+            "type": "boolean"
+          },
+          "remove": {
+            "default": false,
+            "title": "Remove",
+            "type": "boolean"
+          },
+          "unix_socket": {
+            "default": false,
+            "title": "Unix Socket",
+            "type": "boolean"
+          },
+          "socket_path": {
+            "default": "",
+            "title": "Socket Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "rdp_debuggerArguments",
+        "type": "object"
+      }
+    },
+    {
       "name": "reload",
       "parameters": {
         "properties": {
@@ -959,6 +1247,66 @@
           }
         },
         "title": "remove_hooksArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "replay_request",
+      "parameters": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "set_params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Set Params"
+          },
+          "remove_params": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Remove Params"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers"
+          },
+          "cookie": {
+            "type": "string",
+            "title": "Cookie"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "timeout_ms": {
+            "default": 30000,
+            "title": "Timeout Ms",
+            "type": "integer"
+          },
+          "impersonate": {
+            "type": "string",
+            "title": "Impersonate"
+          },
+          "allow_redirects": {
+            "default": false,
+            "title": "Allow Redirects",
+            "type": "boolean"
+          }
+        },
+        "title": "replay_requestArguments",
         "type": "object"
       }
     },
@@ -1087,6 +1435,56 @@
       }
     },
     {
+      "name": "stage_break",
+      "parameters": {
+        "properties": {
+          "action": {
+            "default": "list",
+            "title": "Action",
+            "type": "string"
+          },
+          "p": {
+            "type": "integer",
+            "title": "P"
+          },
+          "capture": {
+            "default": "args_ret",
+            "title": "Capture",
+            "type": "string"
+          },
+          "limit": {
+            "default": 0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "depth": {
+            "default": 2,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "max_items": {
+            "default": 50,
+            "title": "Max Items",
+            "type": "integer"
+          },
+          "frame_url": {
+            "type": "string",
+            "title": "Frame Url"
+          },
+          "frame_name": {
+            "type": "string",
+            "title": "Frame Name"
+          },
+          "frame_index": {
+            "type": "integer",
+            "title": "Frame Index"
+          }
+        },
+        "title": "stage_breakArguments",
+        "type": "object"
+      }
+    },
+    {
       "name": "take_screenshot",
       "parameters": {
         "properties": {
@@ -1172,9 +1570,46 @@
             "default": false,
             "title": "Collect Values",
             "type": "boolean"
+          },
+          "script_url_pattern": {
+            "type": "string",
+            "title": "Script Url Pattern"
           }
         },
         "title": "trace_property_accessArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "trace_session",
+      "parameters": {
+        "properties": {
+          "action": {
+            "default": "status",
+            "title": "Action",
+            "type": "string"
+          },
+          "screenshots": {
+            "default": true,
+            "title": "Screenshots",
+            "type": "boolean"
+          },
+          "snapshots": {
+            "default": true,
+            "title": "Snapshots",
+            "type": "boolean"
+          },
+          "sources": {
+            "default": true,
+            "title": "Sources",
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "title": "trace_sessionArguments",
         "type": "object"
       }
     },
@@ -1261,6 +1696,20 @@
           "timeout": {
             "default": 30000,
             "title": "Timeout",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "auto",
+            "title": "Mode",
+            "type": "string"
+          },
+          "after_id": {
+            "type": "integer",
+            "title": "After Id"
+          },
+          "poll_interval_ms": {
+            "default": 100,
+            "title": "Poll Interval Ms",
             "type": "integer"
           }
         },

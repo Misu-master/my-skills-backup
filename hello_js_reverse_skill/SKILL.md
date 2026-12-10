@@ -1,5 +1,5 @@
 ---
-name: hello_js_reverse_skill
+name: hello-js-reverse-skill
 description: >
   通用 Web API 采集与前端签名问题的方法论。只要任务涉及抓接口或写 Node/Python 协议程序、sign/token/动态 Cookie/自定义头、
   本地生成的值服务端不认、HTTP 200 却是业务错误或空数据、浏览器能过本地不过、SDK 或接口改版失效、
@@ -7,8 +7,8 @@ description: >
   配套 Camoufox MCP 取证，交付可验证的采集程序，支持分页、断点续采和改版回归。
   仅用于自有或已授权接口；微信小程序 wxapkg 解包使用对应小程序技能。
 metadata:
-  version: "3.10.0"
-  mcp-compatible: "1.8.0（旧工作流兼容 1.6.x / 1.7.x；新参数需对应工具 schema）"
+  version: "3.19.0"
+  mcp-compatible: "1.8.0（旧工作流兼容 1.6.x / 1.7.x；新参数需对应工具 schema；hook_jsvmp_interpreter 需 1.9.3；tap_stage_calls 需 1.9.4；rewrite_source、日志切片、环境包导出需 1.10.0；rdp_debugger 原生断点需 1.11.0+；inject 源码正则插桩、mock body_file、正则跨刷新断点需 1.12.0+；extract_script 与证据直落盘需 1.13.0+；url_truncated 需 1.13.1+；replay_request、Cookie 摘要、query_params、session_epoch 与 realm 诊断需 1.14.0+）"
 ---
 
 # 通用采集与签名分析
@@ -48,9 +48,10 @@ metadata:
 | 现象 | 先别下的结论 | 第一步 | 链路 |
 |---|---|---|---|
 | 只要数据，接口看起来没有签名 | 需要逆向 | 确认鉴权、业务成功条件和分页 | [通用采集](references/general-collection.md) |
-| 带 sign、token 或自定义头，还没动手 | 这个参数一定要算 | 重放成功请求，再按组删减 | [链路 A](references/problem-routing.md#链路-a这个参数到底要不要算) |
+| 带 sign、token 或自定义头，还没动手 | 这个参数一定要算 | 重放成功请求，按组删减；删参失败再测随机值与同格式伪造值区分存在性门禁、算法产物与会话凭证 | [链路 A](references/problem-routing.md#链路-a这个参数到底要不要算) |
 | 别的接口或别的端需要某个头 | 这里也需要 | 按本接口单独验证，多发也可能被拒 | [链路 A](references/problem-routing.md#链路-a这个参数到底要不要算) |
-| HTTP 200 里是错误码、空数据或错误页 | 签名或环境错了 | 读业务码，对比同期成功样本 | [链路 B](references/problem-routing.md#链路-b服务端拒绝) |
+| HTTP 200 里带明确缺口文案（未登录、无权限、缺参等） | 需要逆向签名或补环境 | 按文案补齐前置条件或记录依赖 | [链路 B](references/problem-routing.md#链路-b服务端拒绝) |
+| HTTP 200 但 0 字节、空壳字段或通用模糊错误码 | 一定是签名缺失或算错 | 先看页面控制组是否到 S3；基线也败则查登录态与同实体其他入口，基线成再做来源替换 | [链路 B](references/problem-routing.md#链路-b服务端拒绝) |
 | 本地值结构合法但被拒 | 算法错了 | 恢复控制组，做来源替换 | [链路 B](references/problem-routing.md#链路-b服务端拒绝) |
 | 控制组也失败 | 候选失败了 | 停止归因，先恢复基线 | [控制组失效](references/controlled-experiments.md#控制组失效) |
 | 超时、连接失败、没发出去 | 被拒绝了 | 单独分类，确认实际尝试次数 | [结果分类](references/controlled-experiments.md#结果分类) |
@@ -133,7 +134,7 @@ metadata:
 | 运行原始 SDK、状态回放、生命周期 | [original-sdk-runtime.md](references/original-sdk-runtime.md) |
 | 令牌信封与版式 | [opaque-token-analysis.md](references/opaque-token-analysis.md) |
 | 版本身份、结论范围、归档 | [version-tracking.md](references/version-tracking.md) |
-| 浏览器抓包、Hook、插桩、原生追踪的证据边界 | [browser-evidence-contract.md](references/browser-evidence-contract.md) |
+| 浏览器抓包、Hook、插桩、原生断点与追踪的证据边界 | [browser-evidence-contract.md](references/browser-evidence-contract.md) |
 | 首检复用与状态失效重查 | [task-preflight.md](references/task-preflight.md) |
 | 通用采集、恢复、自定义签名与基线 | [general-collection.md](references/general-collection.md) |
 | 工具参数和兼容边界 | [mcp-tool-reference.md](references/mcp-tool-reference.md) |
@@ -148,7 +149,13 @@ metadata:
 
 ## 更新记录
 
-- v3.10.0（2026-11-05）：主干改为问题路由与路线阶梯；新增对照实验、签名来源隔离、原始 SDK 运行、不透明令牌、参数跟踪方法与配套脚本；吸收公开 skill 库的并联闸门、概率门、A/A 对照等方法；工具级细节移入取证契约；清理把单站经验写成全局规则的内容和已失效的工具名。
-- v3.9.0（2026-09-08）：真实开源 VM/CFF/CryptoJS/FingerprintJS 本地案例；公开准备与 MCP 验证脚本；吸收多轮实操的主世界日志、保守插桩、精确字符串、异常 Hook 和原生快照归属经验。
-- v3.8.0（2026-09-08）：任务级首检与失效重查；响应文件/请求差异证据；按多轮独立 Agent 反馈完善诊断、哈希单位和分页恢复。
-- 历史版本与详细差异见 Git tags / Releases。保留现有 Skill 名称和模板目录，避免已有安装与引用失效。
+- v3.19.0（2026-12-07）：新增 TLS 仿真档位静默覆盖 `User-Agent` 破坏头与签名内嵌 UA 自洽的传输对照警示、自定义编码环境段的编码入口单点 `inject` 取明文与真实 DOM 节点数量扰动定位法及通用脱敏案例；同步 MCP v1.14.0（44 个工具，含 `replay_request` 双通道重放、`cookies(action="summary")`、`query_params`、`session_epoch` 与 `evaluate_js` Realm 诊断）；修复 `scripts/check-deps.sh` 在 Windows `autocrlf` / MSYS 路径与 `python3` 占位符下的兼容性（`camoufox-reverse-mcp#32`）。
+- v3.18.0（2026-12-01）：链路 A 新增「参数存在性门禁」四组消融（真值 / 同长随机值 / 空串 / 删键名）与「同格式伪造探针」（区分客户端可算产物与服务端登记的会话级外部凭证，严禁跨接口外推免签结论）；`original-sdk-runtime.md` 补充多安全脚本归属核验与拦截器最终完整 URL 一致性约束，`general-collection.md` 补充单页隐式上限致游标跳页核查，并新增通用脱敏案例与索引防反查门禁。
+- v3.17.1（2026-11-26）：链路 A/B 补充响应诊断显式度（明示缺口文案 vs 0 字节/空壳/模糊码多因同象）与控制组先验分流，明确基线失效时优先核查登录态并横向对比同实体其他官方入口判据，基线成立时再进入来源替换；同步 MCP v1.13.1 契约（`list_network_requests` 与 `wait_for` 请求摘要新增 `url_truncated` / `url_length` 与 `…` 截断标记，读参数或签名前先取完整 URL），补充通用脱敏案例并修复中文 Windows（GBK）下测试与脚本的 UTF-8 编码。
+- v3.17.0（2026-11-24）：新增动态 `eval` 打包壳离线脱壳、三层独立编解码密钥域隔离、Latin-1 二次 UTF-8 膨胀判读、`[i<<2,0,0]` 黑盒恢复自定义 Base64 表、多状态码门禁归因、双代 JSVMP 前缀与字节码容器拆解及空种子退化串 S1 断言，补充两篇通用脱敏案例；同步 MCP v1.13.0（43 个工具，含 `extract_script`、证据直落盘与死会话自愈）。
+- v3.16.0（2026-11-20）：新增多槽联合阈值门禁的 Step 0 未消费样本往返自证与金标准成组折半消融、多态字节码运行期窗口读频与同次密文结构自证提密钥、`patchErrorStackFormat` 跨内核栈格式补丁与基线等价性原则及通用脱敏案例；同步 MCP v1.12.0（`inject` 源码正则插桩、`mock_response.body_file`、正则跨刷新断点）。
+- v3.15.0（2026-11-18）：新增 jsdom 子 Realm 原型链与 `toString` 修补、实例/原型属性描述符对齐、`Document.prototype.all` 引擎级 undetectable 活性集合补丁，以及在线改写路由残留核查、定长码点流逐槽反解与同侧 A/A 自抖动槽过滤方法及脱敏案例；工具快照同步至 MCP v1.11.1。
+- v3.14.0（2026-11-15）：配合 MCP v1.11.0 补充原生断点调试（如 `rdp_debugger`）的独立观察会话与时序证据边界，同步 42 个工具快照；补充等长流式护甲、固定密文前缀与粗粒度布尔判决分层锁死的方法判断及脱敏案例。
+- v3.13.0（2026-11-12）：配合 MCP v1.10.0：插桩默认只记读取、大文件阈值和跳过原因、按 `seq`/`stage` 切片、`rewrite_source` 离线插桩、preset 改装主世界；新增 `templates/env-bundle/`，把 `compare_env` 导出的环境包套到 jsdom；MCP 工具快照更新到 v1.10.0。
+- v3.12.0（2026-11-10）：新增平坦化分发的阶段对照，用 MCP v1.9.4 的 `tap_stage_calls` 记录浏览器和本地补环境的状态序列，找第一个分叉的状态；MCP 工具快照更新到 v1.9.4。
+- 历史版本与详细差异见 Git tags / Releases。模板目录和引用路径保持不变，避免已有引用失效。

@@ -26,8 +26,9 @@
 在你的 AI 编码工具（Cursor / Claude Code / codex 等）的对话框中输入：
 
 ```
-帮我安装下这个skill：hello_js_reverse_skill
+帮我安装下这个skill：hello-js-reverse-skill
 项目地址：https://github.com/WhiteNightShadow/hello_js_reverse_skill
+安装目录名：hello-js-reverse-skill
 ```
 
 AI 会自动完成下载、配置，并在后续 JS 逆向相关任务中自动调用该 Skill。
@@ -39,27 +40,29 @@ AI 会自动完成下载、配置，并在后续 JS 逆向相关任务中自动�
 **Cursor：**
 
 ```bash
-git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.cursor/skills/hello_js_reverse_skill
+git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.cursor/skills/hello-js-reverse-skill
 ```
 
 **Codex：**
 
 ```bash
-git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.codex/skills/hello_js_reverse_skill
+git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.codex/skills/hello-js-reverse-skill
 ```
 
 **VSCode（Copilot / Cline 等插件）：**
 
 ```bash
-git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.vscode/skills/hello_js_reverse_skill
+git clone https://github.com/WhiteNightShadow/hello_js_reverse_skill.git ~/.vscode/skills/hello-js-reverse-skill
 ```
 
+> 目录名需与 `SKILL.md` 里的 `name` 一致，都是 `hello-js-reverse-skill`；仓库名仍是 `hello_js_reverse_skill`，所以克隆时要写明目录名。v3.10.0 及更早版本装在 `hello_js_reverse_skill` 目录的，更新后把目录改名为 `hello-js-reverse-skill`。
+>
 > 安装完成后，AI Agent 会自动读取 `SKILL.md`。当你在对话中涉及接口采集、签名分析、动态 Cookie、混淆 JS、WASM 或浏览器环境调试等场景时，Skill 会自动激活。
 
 ## 项目结构
 
 ```
-hello_js_reverse_skill/
+hello-js-reverse-skill/
 ├── SKILL.md                        # 技能入口：成功分层、问题路由、路线选择、实验纪律
 ├── README.md
 │
@@ -102,6 +105,7 @@ hello_js_reverse_skill/
 │   ├── vm-sandbox/                       # R2 片段执行
 │   ├── wasm-loader/                      # WASM
 │   ├── browser-auto/                     # R6 浏览器自动化
+│   ├── env-bundle/                       # 浏览器环境包套到 jsdom
 │   └── param-tracking/                   # 参数跟踪与实验单模板
 │
 └── examples/demo-analysis.md
@@ -117,7 +121,7 @@ bash scripts/check-deps.sh
 
 ### 2. 作为 Cursor Skill 使用
 
-将本目录放置到 `.cursor/skills/` 下，AI Agent 会自动读取 `SKILL.md` 获取逆向分析能力。
+将本目录以 `hello-js-reverse-skill` 为名放置到 `.cursor/skills/` 下，AI Agent 会自动读取 `SKILL.md` 获取逆向分析能力。
 
 ### 3. 工具脚本
 
@@ -160,6 +164,7 @@ python scripts/experiment-ledger.py audit --base a.json --candidate b.json --all
 | 动态 Cookie | Node.js | `templates/vm-sandbox/` | 服务端返回 JS 生成 Cookie |
 | WASM 加密 | Node.js | `templates/wasm-loader/` | 加密在 .wasm 中实现 |
 | TLS/环境依赖 | Node.js | `templates/browser-auto/` | 无法脱离浏览器环境 |
+| 环境对齐 | Node.js | `templates/env-bundle/` | 把 `compare_env(output_path=...)` 导出的环境包套到 jsdom（MCP v1.10.0） |
 
 **Node.js 项目：**
 ```bash
@@ -181,7 +186,7 @@ python main.py
 
 本 Skill 围绕 [`camoufox-reverse` MCP](https://github.com/WhiteNightShadow/camoufox-reverse-mcp) 服务器组织能力（Camoufox 反检测浏览器与统一 API）：
 - 源码级插桩 `instrumentation(action='install', mode="ast")` — MCP 侧 esprima 实现，挑战页可用
-- 签名安全观察 `hook_jsvmp_interpreter(mode="transparent")` — 仅 prototype getter 替换
+- 低干扰观察 `hook_jsvmp_interpreter(mode="transparent")` — 仅替换 prototype getter，日志在页面主世界
 - Cookie 归因 — `network_capture` 与 Cookie Hook 配合，区分 Set-Cookie 与 document.cookie
 - 响应链追踪 `navigate` 返回 `redirect_chain`/`final_status`，首次不加 Hook 先看响应链
 
@@ -193,16 +198,17 @@ python main.py
 | `evaluate_js(..., world='isolated'\|'main')` | 执行 JS；默认隔离上下文保持兼容，可显式进入页面主世界并按 Frame 定位 |
 | `hook_function(mode='intercept'\|'trace')` | 自定义 Hook / 函数追踪；可选择主世界与 Frame，跨导航或有界等待动态挂载需设置 `persistent=True` |
 | `get_trace_data` | 读取或清理函数 Trace，可按 world 与 Frame 过滤 |
-| `inject_hook_preset` | 一键预设 Hook（xhr/fetch/crypto/websocket/debugger_bypass/cookie/runtime_probe） |
+| `inject_hook_preset` | 一键预设 Hook（xhr/fetch/crypto/websocket/debugger_bypass/cookie/runtime_probe）；MCP v1.10.0 起装在页面主世界，日志用 `world='main'` 读 |
 | `hook_jsvmp_interpreter` | 一键插桩 JSVMP 解释器（proxy / transparent 两种模式） |
-| `instrumentation(action='install'\|'log'\|'stop'\|'reload')` | 源码级插桩：HTTP 层改写 VMP + 日志 + 重载 |
+| `instrumentation(action='install'\|'log'\|'stop'\|'reload'\|'rewrite_source')` | 源码级插桩：HTTP 层改写 VMP + 日志 + 重载；`tap_stage_calls` 按状态记录平坦化分发（MCP v1.9.4）；日志按 `seq`/`stage` 切片、`rewrite_source` 离线改写本地源码（MCP v1.10.0）；`inject` 源码级结构正则插桩（MCP v1.12.0） |
 | `network_capture(action='start'\|'stop')` | 网络捕获（支持 capture_body） |
 | `list_network_requests` / `get_network_request` | 列出/获取捕获的请求 |
 | `get_request_initiator` | 获取发起请求的 JS 调用栈（黄金路径） |
-| `intercept_request` | 拦截/修改/Mock 网络请求 |
+| `intercept_request` | 拦截/修改/Mock 网络请求（MCP v1.12.0 起支持 `mock_response.body_file` 按请求从磁盘重读大脚本） |
 | `cookies(action='get'\|'set'\|'delete')` | Cookie 管理 |
-| `compare_env` | 采集固定 JS 环境基线；其他属性需通过 `properties` 或分批 `evaluate_js` 扩展 |
+| `compare_env` | 采集 JS 环境基线；其他属性需通过 `properties` 或分批 `evaluate_js` 扩展；MCP v1.10.0 起 `output_path` 导出完整环境包 |
 | `trace_property_access(action=...)` | reverse.5 的 77 点 Gecko 原生追踪（旧兼容构建为 75 点）；支持 start→操作→stop、kind/site 过滤和覆盖边界 |
+| `rdp_debugger(action=...)` | Firefox 原生 RDP 断点调试：真断点、单步、调用栈、词法作用域、暂停帧求值与 `xhr_breakpoint` 发包前断点（MCP v1.11.0；v1.12.0 新增 `url_pattern` + `find` 跨刷新正则断点） |
 | `verify_signer_offline` | 用真实样本离线验证签名代码 |
 | `export_state` / `import_state` | 保存/恢复浏览器状态 |
 | `check_environment` / `reset_browser_state` | 环境自检 / 清理残留状态 |
@@ -256,12 +262,23 @@ python main.py
 - **curl_cffi**: 带浏览器 TLS 指纹模拟的 HTTP 客户端
 
 ### 调试工具
-- **[camoufox-reverse MCP](https://github.com/WhiteNightShadow/camoufox-reverse-mcp) v1.8.0**: 反检测浏览器逆向分析（统一 API，含主世界/Frame Hook、源码级插桩与可选 Gecko 原生属性追踪）
+- **[camoufox-reverse MCP](https://github.com/WhiteNightShadow/camoufox-reverse-mcp) v1.14.0**: 反检测浏览器逆向分析（统一 API，含主世界/Frame Realm 诊断与 Hook、源码级 AST/结构正则插桩、`extract_script` 动态载荷提取与证据直落盘、`replay_request` 双传输通道重放、有界结构化查询参数与 Cookie 形状摘要、按请求磁盘 Mock、Firefox 原生 RDP 正则断点调试与可选 Gecko 原生属性追踪）
 
 ## 版本记录
 
 | 版本 | 日期 | 要点 |
 |------|------|------|
+| v3.19.0 | 2026-12-07 | 新增 TLS 仿真档位覆盖默认 `User-Agent` 致头与签名失配的防护规则、自定义编码环境段单点注入取明文与真实 DOM 数量扰动定位法及脱敏案例；同步 MCP v1.14.0（44 个工具，含 `replay_request`、`cookies(action="summary")`、`query_params`、`session_epoch` 与 `realm` 诊断）；新增 `.gitattributes` 并修复 `scripts/check-deps.sh` 在 Windows MSYS / Git Bash 下的兼容问题 |
+| v3.18.0 | 2026-12-01 | 链路 A 新增「参数存在性门禁」四组消融与「同格式伪造探针」（区分本地可算产物与服务端登记的会话级外部凭证）；补充多安全脚本归属核验、拦截器改写后完整 URL 一致性与分页隐式上限跳页防护；新增同域多接口闸门强度分化脱敏案例与索引防反查测试门禁 |
+| v3.17.1 | 2026-11-26 | 链路 A/B 补充响应诊断显式度（明示缺口文案 vs 0 字节/空壳/模糊码多因同象）与控制组先验分流，明确基线失效时优先核查登录态并对比同实体其他官方入口判据；同步 MCP v1.13.1 契约（`list_network_requests` / `wait_for` 的 `url_truncated` 预览标记）；新增通用脱敏案例并修复中文 Windows（GBK）下测试与脚本的 UTF-8 编码 |
+| v3.17.0 | 2026-11-24 | 新增动态 `eval` 打包壳脱壳、三层独立密钥域与二次 UTF-8 膨胀判读、`[i<<2,0,0]` 黑盒恢复自定义 Base64 表、多状态码门禁分层、双代 JSVMP 前缀与字节码容器拆解、空种子退化串 S1 断言及两篇脱敏案例；同步 MCP v1.13.0（43 个工具，含 `extract_script`、证据直落盘与死会话自愈） |
+| v3.16.0 | 2026-11-20 | 新增联合阈值门禁 Step 0 往返自证与金标准折半消融、多态字节码运行期窗口自证提密钥、`patchErrorStackFormat` 跨内核栈格式补丁与脱敏案例；同步 MCP v1.12.0（`inject`、`body_file`、跨刷新正则断点） |
+| v3.15.0 | 2026-11-18 | 新增 jsdom 子 Realm 原型链与 `toString`、自有/原型描述符对齐、`Document.prototype.all` 活性集合补丁；补充在线改写路由残留核查、定长码点流逐槽反解消融与脱敏案例，同步 MCP v1.11.1 快照 |
+| v3.14.0 | 2026-11-15 | 配合 MCP v1.11.0：补充原生断点调试（`rdp_debugger`）证据边界并同步 42 工具快照；新增等长流式护甲与布尔判决分层锁死方法及脱敏案例 |
+| v3.13.0 | 2026-11-12 | 配合 MCP v1.10.0：插桩默认值、日志切片、离线插桩、preset 主世界；新增环境包套用模板 `templates/env-bundle/` |
+| v3.12.0 | 2026-11-10 | 平坦化分发的阶段对照（`tap_stage_calls`），MCP 工具快照更新到 v1.9.4 |
+| v3.11.1 | 2026-11-10 | JSVMP 探针日志改到页面主世界读取，配合 camoufox-reverse-mcp v1.9.3 |
+| v3.11.0 | 2026-11-10 | Skill 名称改为 `hello-js-reverse-skill`，符合 Agent Skills 命名规范，安装目录名随之调整 |
 | v3.10.0 | 2026-11-05 | 问题路由与路线阶梯、对照实验与参数跟踪方法、配套脚本、清理单站全局规则和失效工具名、文档门禁测试 |
 | v3.9.0 | 2026-09-08 | 真实开源案例公开复现、现代解析/低副作用观测、精确数据与独立Agent复验 |
 | v3.8.0 | 2026-09-08 | 公开方案研究、任务级检查、三轮Agent实操反馈、证据诊断与可选分页恢复增强 |
@@ -277,3 +294,14 @@ python main.py
 | v3.2.0 | 2026-04-18 | 移除 MCP session 依赖，Checklist 压缩到三项，cases/ 成为唯一经验库 |
 | v3.1.0 | 2026-04-18 | SKILL.md 瘦身，references/ 拆分子文档，工具引用对齐 MCP 合并 API |
 | v3.0.0 | 2026-04-18 | 硬约束 Checklist + 红线四条 + 经验法则压缩 |
+
+## 社区贡献者
+
+- [@Moojing-jianchuan](https://github.com/Moojing-jianchuan) — 等长字节码流式变换与粗粒度布尔判决分层隔离（#8）、位打包双分发器定长槽位消融与 jsdom 原生性/子 Realm 校准（#9）、多态 JSVMP 窗口自证提密钥与联合门禁折半消融（#10）、动态 `eval` 脱壳与多层编解码/配额边界隔离（#12）、自定义 Base64 探针提表与双代 JSVMP 容器拆解（#13）、同实体多入口判据与诊断显式度分流（#14）、同域多接口存在性门禁与外部会话凭证判别（#15）、多段式自定义编码环境段扰动定位与请求头 UA 自洽（#16）实践案例，以及配套 MCP 的阶段插桩、源码正则插桩（`inject`）、`extract_script` 载荷脚本提取、通用证据落盘、`replay_request` 双通道重放与会话纪元/Realm 诊断、URL 预览截断标记、死会话自愈与 Firefox RDP 断点调试共建
+- [@stop666two](https://github.com/stop666two) — Windows `core.autocrlf` / MSYS Git Bash 下 `scripts/check-deps.sh` 路径转换与解释器选择问题定位与修复方案（`camoufox-reverse-mcp#32`）
+
+## 许可证
+
+本仓库以 [Apache License 2.0](LICENSE) 发布。Copyright © 2026 WhiteNightShadow。
+
+`scripts/real_cases/` 里自写的准备与验证脚本、测试输入按该目录的 [LICENSE](scripts/real_cases/LICENSE) 以 CC0-1.0 放弃权利；按配方下载的上游源码和依赖沿用各自原有的许可证。

@@ -45,6 +45,14 @@ AST 属性过滤同时约束方法调用，对象过滤支持 `this.bytecode` �
 | [universal-vmp-source-instrumentation.md](universal-vmp-source-instrumentation.md) | **[v2.5.0 新]** 通用 VMP（RS 5/6、Akamai sensor_data、webmssdk、obfuscator.io）+ 首屏挑战 + 混合 Cookie 模式 | ★★★★ | **源码级插桩** + hot_keys 指纹学习 + analyze_cookie_sources 归因（**骨架模板**，由使用者按实际站点填充） | 混合（以签名型为主） |
 | [jsvmp-dual-sign-xhr-intercept-cacheOpts-jsdom-firefox.md](jsvmp-dual-sign-xhr-intercept-cacheOpts-jsdom-firefox.md) | **[v2.7.0 新]** JSVMP 双签名（X-Bogus + X-Gnarly）+ XHR/fetch 双通道拦截 + cacheOpts 初始化 + jsdom Firefox 环境伪装 | ★★★★★ | jsdom 喂入-截出策略 + Firefox 格式 native code 伪装 + cacheOpts 路径注册 + got-scraping TLS 指纹模拟 | 行为型 |
 | [multi-surface-sdk-source-isolation.md](multi-surface-sdk-source-isolation.md) | **[v3.10 新，已脱敏]** 同平台多端 SDK、软拒绝、来源隔离、原始 SDK 运行、结论纠偏 | ★★★★★ | 按端分别定路线：R0、R4 最小状态、R4 完整回放 | 不分类 |
+| [vm-stream-armour-and-boolean-oracle-isolation.md](vm-stream-armour-and-boolean-oracle-isolation.md) | **[v3.14 新，已脱敏]** 等长字节码流式护甲、压缩头产生固定密文前缀、粗粒度布尔判决下的分层变量隔离 | ★★★★ | R1：先离线往返锁死编码层，再校准单位换算并对照当前目标实测基线分布 | 不分类 |
+| [bitpacked-dual-vmp-slot-diff-and-realm-nativeness.md](bitpacked-dual-vmp-slot-diff-and-realm-nativeness.md) | **[v3.15 新，已脱敏]** 位打包双分发器 JSVMP、定长码点流逐槽反解消融、jsdom 原型链 / `document.all` / `iframe` 子 Realm 原生性校准 | ★★★★★ | R3：隔离在线改写与同页连调污染，反解槽位流过滤自抖动项后按浏览器快照单点消融 | 不分类 |
+| [per-build-polymorphic-vmp-and-composite-gate-ablation.md](per-build-polymorphic-vmp-and-composite-gate-ablation.md) | **[v3.16 新，已脱敏]** 按会话重编译多态 JSVMP、运行期窗口自证提密钥、`Error.stack` 跨引擎对齐与联合门禁金标准二分消融 | ★★★★★ | R3+R1：结构正则跨构建观测 + 运行期窗口频次与同次密文自证提密钥 + Step 0 自证与金标准折半消融 | 不分类 |
+| [eval-packer-unwrapping-and-multilayer-codec-separation.md](eval-packer-unwrapping-and-multilayer-codec-separation.md) | **[v3.17 新，已脱敏]** 动态 `eval` 打包壳脱壳、参数/信封/响应三层独立密钥域隔离、Latin-1 二次 UTF-8 膨胀判读与单次会话配额边界 | ★★★★ | R3+R1：离线沙箱接管动态入口脱壳 + `jsdom` 标定绑定会话与 UA 的流式信封 + 静态表与 `zlib` 响应解码 | 不分类 |
+| [custom-b64-envelope-dual-gen-vmp-and-container-disassembly.md](custom-b64-envelope-dual-gen-vmp-and-container-disassembly.md) | **[v3.17 新，已脱敏]** 自定义换表 Base64 明文 JSON 信封、双代 JSVMP 前缀判读、字节码容器（魔数/隐写掩码/前缀码常量池）拆解与 `jsdom` 离线出值 | ★★★★ | R3+R0：三层状态码分层归因 + `[i<<2,0,0]` 探针提表 + `setter` 捕获覆盖式全局容器 + 最小宿主容错离线运行原始实体 | 不分类 |
+| [multi-entry-surface-triage-and-diagnostic-specificity.md](multi-entry-surface-triage-and-diagnostic-specificity.md) | **[v3.17.1 新，已脱敏]** 同实体多入口闸门与诊断显式度分离、控制组失效下的零字节静默拒绝判读、跨域匿名票据握手隔离与超长 URL 预览截断纠偏 | ★★★ | R6 基线核对 → 同实体跨入口判据对比 → 分离匿名票据与登录态前置依赖 | 不分类 |
+| [endpoint-gate-strength-and-opaque-session-credential.md](endpoint-gate-strength-and-opaque-session-credential.md) | **[v3.18 新，已脱敏]** 同域多接口闸门强度分化（参数存在性门禁 vs 完整串真伪校验）、同格式伪造探针判别服务端会话凭证、次级拦截 SDK 归属与分页上限跳页纠偏 | ★★★ | R0（一级接口固定占位）+ R3（子接口最小沙箱运行拦截器喂入完整 URL）+ 四组参数消融 | 不分类 |
+| [multi-segment-env-payload-and-ua-header-coherence.md](multi-segment-env-payload-and-ua-header-coherence.md) | **[v3.19 新，已脱敏]** 多段式签名自定义编码环境段单点注入取明文、真实 DOM 节点数量扰动定位与 TLS 仿真通道下请求头 `User-Agent` 自洽翻转 | ★★★★★ | R3（`jsdom` 预置 `localStorage` 算法块与真实 DOM 计数）+ 编码入口单点 `inject` + 显式锁死 UA 的 TLS 仿真传输 | 不分类 |
 
 [historical-experience-rules.md](historical-experience-rules.md) 是 v3.10 之前的 30 条经验法则原文，含大量单站结论，只作历史追溯，每条的现状见 [旧规则去向](../references/experience-rules-full.md)。
 
@@ -59,6 +67,14 @@ AST 属性过滤同时约束方法调用，对象过滤支持 `this.bytecode` �
 | `a_bogus` + 192字符 + 无 `cacheOpts` | jsvmp-xhr-interceptor-env-emulation | 高（国内版单签名） |
 | `sdenv` / `FuckCookie` / 412 挑战 | jsvmp-ruishu6-cookie-412-sdenv | 高（RS） |
 | `while-switch` 分发循环 + 200KB+ 文件 | universal-vmp-source-instrumentation | 中（通用骨架） |
+| 等长无填充密文（固定前缀但搜不到魔数）+ HTTP 200 布尔判决 | vm-stream-armour-and-boolean-oracle-isolation | 中（分层锁死与往返验证方法） |
+| 位打包状态分发（移位掩码嵌套 `switch`）+ 浮动长度 Base64 令牌 + jsdom 原生性自证 | bitpacked-dual-vmp-slot-diff-and-realm-nativeness | 中（定长槽位反解消融与子 Realm / `document.all` 原生性校准） |
+| 每次拉取脚本字节哈希与 opcode 编号均变化 + 内嵌会话分组密钥 + 多槽联合门禁 | per-build-polymorphic-vmp-and-composite-gate-ablation | 中（结构正则跨构建定位、运行期窗口自证提密钥与金标准折半消融） |
+| 外层 `eval(function(...){...})` 多脚本包 + 请求/响应异或密钥流互不通 + Base64 解码约 `1.5×` 膨胀 | eval-packer-unwrapping-and-multilayer-codec-separation | 中（离线动态脱壳、三层独立编解码隔离与单次会话配额判读） |
+| 固定前缀 64 字符集外层信封可解明文 JSON + 内层双代版本前缀并存 + 覆盖式全局容器与空种子 9 字符退化串 | custom-b64-envelope-dual-gen-vmp-and-container-disassembly | 中（`[i<<2,0,0]` 探针提表、多状态码分层归因、容器拆解与 `jsdom` 离线出值） |
+| 同一业务实体存在多条官方入口 + 主入口控制组即回 HTTP 200 空体/模糊风控提示 | multi-entry-surface-triage-and-diagnostic-specificity | 中（控制组先验核对、跨入口诊断显式度对比与前置登录依赖隔离） |
+| 同域名共用拦截 SDK 的父子接口对同一签名参数表现不同 + 伴生参数与会话 Cookie 同值 | endpoint-gate-strength-and-opaque-session-credential | 中（四组存在性门禁消融、同格式伪造探针判别会话凭证与最终完整串签名） |
+| 多段式分隔符令牌含自定义编码环境段 + 页面内发送 200 而多档 TLS 仿真默认头均回 403 | multi-segment-env-payload-and-ua-header-coherence | 中（编码入口单点取明文、DOM 数量扰动定位与锁死请求头 UA 自洽对照） |
 
 ## 变体关系图
 
