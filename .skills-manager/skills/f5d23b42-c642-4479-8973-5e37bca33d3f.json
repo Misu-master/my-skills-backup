@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "f5d23b42-c642-4479-8973-5e37bca33d3f",
+  "path": "endfield-ui",
+  "path_key": "endfield-ui",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/hhikr/endfield-ui-skill",
+    "subpath": null,
+    "branch": null
+  }
+}
