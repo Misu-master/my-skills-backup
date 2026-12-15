@@ -1,5 +1,10 @@
 # 全局运行时参考
 
+## 核心 HTTP 出口代理
+
+下载出网失败或需要自定义代理时，先用 `dws config network show --effective` 查看脱敏生效来源，或用 `dws config network explain --url <目标URL>` 离线计算路由；这两者不证明网络可达。已覆盖的认证、MCP/OpenAPI、SafeChat 取密钥、localio/聊天资源传输支持全局 `--proxy auto|direct|代理URL` 与 `--no-proxy`，以及 DWS_PROXY/DWS_NO_PROXY。白板、Stream、升级/安装器和其他独立客户端尚未接入，不能由这些全局参数推断其路由。只有用户要求修改网络配置时，才使用 `dws config network set`；读取配置后不要自行清除企业代理或关闭 TLS 校验。
+
+
 只在认证、profile、公开全局 flag 或输出格式不确定时读取本文件。命令与参数事实以当前
 分支的 leaf Schema 和 Cobra Help 为准。
 
@@ -58,7 +63,7 @@ dws auth status --format json
 | `--fields` | 逗号分隔的输出字段筛选 | 空 |
 | `--jq` | jq 表达式过滤输出 | 空 |
 | `--profile` | 一次性指定组织或账号；支持 CSV 多选的命令由运行时决定 | 当前 profile |
-| `--timeout` | HTTP 请求超时秒数 | `30` |
+| `--timeout` | HTTP 请求与文件直传超时秒数（文件直传最低保留 5 分钟） | `30` |
 | `--dry-run` | 请求预览 | 只有 leaf 明确支持时才代表可执行预览 |
 | `--yes`, `-y` | 通过 Runtime confirmation gate | 仅在用户确认且最终 Schema 要求时追加 |
 | `--verbose`, `-v` | 增加诊断信息 | `false` |
